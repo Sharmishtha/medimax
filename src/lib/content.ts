@@ -113,6 +113,29 @@ export interface ProcedureDetail extends Omit<ProcedurePart, "name"> {
   parts?: ProcedurePart[];
 }
 
+/** A block of text and lists inside a department section. */
+export interface InfoGroup {
+  title?: string;
+  text?: string[];
+  listTitle?: string;
+  list?: string[];
+  listTitle2?: string;
+  list2?: string[];
+  textAfter?: string[];
+}
+
+/** Longer department write-up shown on a specialty page. */
+export interface DepartmentInfo {
+  eyebrow: string;
+  tagline: string;
+  intro: string[];
+  sections: { title: string; text?: string[]; groups: InfoGroup[]; textAfter?: string[] }[];
+  doctor?: { name: string; credentials: string; text: string[] };
+  whyChoose: string[];
+  faqs: { q: string; a: string }[];
+  cta: { title: string; text: string[]; footnote?: string };
+}
+
 export interface Specialty {
   slug: string;
   name: string;
@@ -123,6 +146,8 @@ export interface Specialty {
   procedures: string[];
   /** Optional details per procedure, keyed by the exact procedure name. */
   procedureDetails?: Record<string, ProcedureDetail>;
+  /** Optional longer department write-up. */
+  info?: DepartmentInfo;
 }
 
 /** Procedure details for Dermatology & Aesthetics, from the "V2 changes log" (Dec 2026). */
@@ -334,6 +359,435 @@ const DERMATOLOGY_PROCEDURES: Record<string, ProcedureDetail> = {
   },
 };
 
+/** Department write-up for Dermatology & Aesthetics, from the "V2 changes log" (Dec 2026). */
+const DERMATOLOGY_INFO: DepartmentInfo = {
+  eyebrow: "Skin, Hair, Laser & Aesthetic Dermatology",
+  tagline: "Healthy Skin. Healthy Hair. Confident You.",
+  intro: [
+    "At Medimax Hospital, our Department of Dermatology & Aesthetics offers comprehensive care for skin, hair and nail concerns, along with advanced laser and aesthetic treatments.",
+    "From treating everyday skin conditions to addressing hair loss, acne scars, pigmentation, ageing and skin laxity, we combine medical expertise, modern technology and personalised treatment plans to help you achieve healthier-looking skin and hair.",
+    "Our approach focuses on understanding your concerns, identifying their underlying causes and recommending treatments suited to your individual needs.",
+  ],
+  sections: [
+    {
+      title: "Skin Care & Medical Dermatology",
+      text: ["Comprehensive diagnosis and treatment of common and complex skin conditions."],
+      groups: [
+        {
+          title: "Acne & Pimples",
+          text: [
+            "Acne can affect people at different ages and may leave behind stubborn marks and scars. We offer personalised treatment plans to manage active acne, prevent recurrence and improve skin texture.",
+          ],
+          listTitle: "Treatments include:",
+          list: [
+            "Medical acne management",
+            "Chemical peels & comedone extraction",
+            "Acne scar treatments",
+          ],
+        },
+        {
+          title: "Pigmentation & Uneven Skin Tone",
+          text: [
+            "Dark spots, tanning and uneven skin tone can develop due to sun exposure, hormonal changes and other skin conditions. Treatment is tailored to the type and depth of pigmentation.",
+          ],
+          listTitle: "Conditions include:",
+          list: [
+            "Melasma",
+            "Sun spots and freckles",
+            "Post-acne pigmentation",
+            "Facial tanning",
+            "Uneven skin tone",
+            "Dark patches and age spots",
+            "Lip pigmentation",
+          ],
+          textAfter: [
+            "Treatment options: medical skincare, chemical peels, laser toning, Q-switched Nd:YAG laser and other condition-specific procedures.",
+          ],
+        },
+        {
+          title: "Acne Scars & Skin Texture",
+          text: [
+            "Acne scars can affect skin texture and confidence. We offer combination treatments depending on the type, depth and severity of scarring.",
+          ],
+          listTitle: "Treatment options:",
+          list: [
+            "Subcision",
+            "Microneedling Radiofrequency (MNRF)",
+            "TCA CROSS",
+            "Fractional CO₂ laser",
+            "Combination acne scar procedures",
+          ],
+        },
+        {
+          title: "Anti-Ageing & Skin Rejuvenation",
+          text: [
+            "Healthy-looking skin is not just about reducing wrinkles. It is also about improving skin quality, texture, firmness and radiance.",
+          ],
+          listTitle: "Concerns addressed:",
+          list: [
+            "Fine lines and wrinkles",
+            "Loose and sagging skin",
+            "Dull and tired-looking skin",
+            "Loss of skin firmness",
+            "Enlarged pores",
+            "Uneven skin texture",
+            "Age-related skin changes",
+          ],
+          listTitle2: "Treatment options:",
+          list2: [
+            "Botox for selected expression lines",
+            "Skin boosters & Profhilo",
+            "HIFU skin tightening",
+            "MNRF",
+            "Laser skin rejuvenation",
+            "Chemical peels",
+            "PRP and other skin rejuvenation procedures",
+          ],
+        },
+        {
+          title: "Sensitive Skin & Other Skin Conditions",
+          text: ["We provide medical evaluation and management for various skin disorders."],
+          listTitle: "Conditions include:",
+          list: [
+            "Eczema and dermatitis",
+            "Urticaria (hives)",
+            "Psoriasis",
+            "Fungal skin infections",
+            "Bacterial and viral skin infections",
+            "Rosacea",
+            "Itching and skin allergies",
+            "Warts and skin tags",
+            "Moles and other skin growths",
+            "Excessive sweating",
+            "Skin lumps and lesions",
+          ],
+        },
+        {
+          title: "Stretch Marks & Skin Scars",
+          text: [
+            "Stretch marks and scars may develop following pregnancy, weight changes, growth spurts, injuries or surgery.",
+          ],
+          listTitle: "Treatment options:",
+          list: [
+            "Microneedling Radiofrequency",
+            "Fractional CO₂ laser",
+            "Other selected skin resurfacing procedures",
+          ],
+        },
+        {
+          title: "Other Skin Procedures",
+          list: [
+            "Xanthelasma management and removal",
+            "Earlobe repair",
+            "Skin tag removal",
+            "Selected benign skin lesion procedures",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Hair & Scalp Treatments",
+      text: [
+        "Healthy hair begins with understanding the reason behind hair loss. We offer evaluation and personalised treatment for different types of hair and scalp disorders.",
+      ],
+      groups: [
+        {
+          title: "Hair Fall & Hair Thinning",
+          text: [
+            "Hair fall can occur due to nutritional deficiencies, hormonal changes, genetics, stress and medical conditions.",
+          ],
+          listTitle: "Treatment options:",
+          list: [
+            "Medical hair loss management",
+            "Nutritional and scalp assessment by trichoscopy",
+            "PRP (Platelet-Rich Plasma)",
+            "GFC (Growth Factor Concentrate)",
+            "Dutasteride-based hair therapy, where appropriate",
+            "Personalised hair restoration plans",
+            "Hair transplantation",
+          ],
+        },
+        {
+          title: "Dandruff & Scalp Disorders",
+          text: ["We diagnose and manage common scalp conditions that can affect hair and scalp health."],
+          listTitle: "Conditions include:",
+          list: [
+            "Dandruff",
+            "Seborrhoeic dermatitis",
+            "Scalp psoriasis",
+            "Itchy scalp",
+            "Scalp infections",
+            "Alopecia areata",
+            "Other forms of hair loss",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Nail Care & Nail Disorders",
+      text: [
+        "Nail changes can sometimes indicate underlying infections, skin conditions or other health concerns. Our dermatology team provides evaluation and treatment of nail disorders.",
+      ],
+      groups: [
+        {
+          listTitle: "Conditions include:",
+          list: [
+            "Fungal nail infections",
+            "Thickened and discoloured nails",
+            "Brittle and splitting nails",
+            "Ingrown toenails",
+            "Nail psoriasis",
+            "Nail changes associated with skin disorders",
+            "Nail damage and abnormalities",
+          ],
+          textAfter: ["Treatment is selected according to the underlying cause and severity."],
+        },
+      ],
+    },
+    {
+      title: "Aesthetic Dermatology & Skin Rejuvenation",
+      text: [
+        "Aesthetic dermatology focuses on improving skin quality, facial appearance and signs of ageing while maintaining natural-looking results.",
+        "We offer personalised, non-surgical and minimally invasive aesthetic procedures.",
+      ],
+      groups: [
+        {
+          title: "Skin Rejuvenation & Glow Treatments",
+          listTitle: "Available treatments:",
+          list: [
+            "HydraFacial",
+            "OxyGeneo facial",
+            "Carbon Crystal Glow Therapy",
+            "Carbon laser facial",
+            "Laser toning",
+            "Chemical peels",
+            "Microdermabrasion",
+            "LED light therapy",
+            "PRP skin rejuvenation",
+          ],
+        },
+        {
+          title: "Laser Hair Reduction",
+          text: ["Experience long-term reduction in unwanted hair with advanced diode laser technology."],
+          listTitle: "We offer laser hair reduction for:",
+          list: [
+            "Face and upper lip",
+            "Chin and jawline",
+            "Underarms",
+            "Arms and legs",
+            "Bikini area",
+            "Full body",
+          ],
+          textAfter: [
+            "Our LightSheer Desire diode laser system offers a technology-based approach to long-term hair reduction, with treatment parameters selected according to individual skin and hair characteristics.",
+          ],
+        },
+        {
+          title: "Skin Tightening & Facial Contouring",
+          text: ["For concerns related to skin laxity, loss of firmness and facial contour."],
+          listTitle: "Available treatments:",
+          list: [
+            "HIFU (High-Intensity Focused Ultrasound)",
+            "MNRF skin tightening",
+            "Selected radiofrequency procedures",
+          ],
+          textAfter: [
+            "HIFU treatments may help improve the appearance of mild to moderate skin laxity in appropriately selected patients.",
+          ],
+        },
+        {
+          title: "Wrinkle Reduction",
+          text: [
+            "Botulinum toxin (Botox) treatments for selected expression lines and facial ageing concerns.",
+            "Treatment is planned according to facial anatomy, muscle movement and individual expectations.",
+          ],
+        },
+        {
+          title: "Under-Eye Rejuvenation",
+          text: [
+            "The under-eye area may develop dark circles, fine lines, hollowness and tired-looking skin.",
+          ],
+          listTitle: "Available options, depending on the cause:",
+          list: [
+            "Medical skincare",
+            "Selected chemical peels",
+            "PRP",
+            "PDRN skin rejuvenation",
+            "Other suitable under-eye procedures",
+          ],
+        },
+        {
+          title: "PDRN Skin Rejuvenation",
+          text: [
+            "PDRN-based treatments are used in selected patients as part of skin rejuvenation protocols. Treatment suitability and expected benefits are discussed during consultation.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Advanced Laser Dermatology",
+      text: [
+        "We offer advanced laser-based procedures for selected skin and hair concerns using modern dermatological technology.",
+      ],
+      groups: [
+        {
+          title: "LightSheer Desire Diode Laser",
+          list: ["Laser hair reduction", "Treatment of unwanted facial and body hair"],
+        },
+        {
+          title: "TriBeam Premium Q-Switched Nd:YAG Laser",
+          list: [
+            "Laser toning",
+            "Selected pigmentation concerns",
+            "Carbon laser facial",
+            "Selected pigment and tattoo-related indications, where appropriate",
+          ],
+        },
+        {
+          title: "Fractional CO₂ Laser",
+          list: [
+            "Acne scar improvement",
+            "Skin resurfacing",
+            "Selected scars and stretch marks",
+            "Skin texture improvement",
+            "Selected benign skin lesion procedures",
+          ],
+        },
+      ],
+      textAfter: [
+        "Laser selection and treatment settings are customised according to skin type, concern and clinical assessment.",
+      ],
+    },
+    {
+      title: "Bridal Dermatology & Pre-Wedding Skin Care",
+      text: [
+        "Your Skin’s Best Preparation for Your Special Day.",
+        "Every bride deserves a skin and hair plan that is personalised, realistic and thoughtfully timed. Our bridal dermatology programmes focus on improving skin health, managing existing concerns and preparing your skin for your special occasion.",
+      ],
+      groups: [
+        {
+          title: "Concerns we address",
+          list: [
+            "Acne and acne marks",
+            "Pigmentation and tanning",
+            "Dull and dehydrated skin",
+            "Uneven skin tone",
+            "Under-eye concerns",
+            "Unwanted facial hair",
+            "Hair fall and hair quality",
+          ],
+        },
+        {
+          title: "Available treatments",
+          list: [
+            "HydraFacial",
+            "OxyGeneo facial",
+            "Laser toning",
+            "Carbon laser facial",
+            "Chemical peels",
+            "Medical skincare plans",
+            "Laser hair reduction",
+            "PRP and GFC hair treatments",
+            "Wellness & glow drips",
+            "Selected skin rejuvenation procedures",
+          ],
+        },
+        {
+          title: "Personalised Bridal Packages",
+          text: [
+            "We recommend planning treatments well in advance of the wedding, allowing sufficient time for assessment, treatment and recovery where necessary.",
+            "The treatment plan is customised rather than using a one-size-fits-all package.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Our Advanced Treatments & Technology",
+      text: ["Explore the procedures available at our dermatology and aesthetic centre."],
+      groups: [
+        {
+          list: [
+            "Laser Hair Reduction – LightSheer Desire",
+            "Q-Switched Nd:YAG Laser – TriBeam Premium",
+            "Fractional CO₂ Laser",
+            "Microneedling Radiofrequency (MNRF)",
+            "HIFU Skin Tightening",
+            "HydraFacial",
+            "OxyGeneo Facial",
+            "Carbon Crystal Glow Therapy",
+            "Carbon Laser Facial",
+            "Chemical Peels",
+            "PRP Therapy",
+            "GFC Therapy",
+            "PDRN Skin Rejuvenation",
+            "Botox",
+            "Microdermabrasion",
+            "LED Light Therapy",
+            "Dutasteride-based Hair Therapy",
+            "Glutathione-based therapies, where medically appropriate",
+          ],
+          textAfter: [
+            "All procedures are offered following clinical assessment, with treatment recommendations based on individual needs and suitability.",
+          ],
+        },
+      ],
+    },
+  ],
+  doctor: {
+    name: "Dr. Shreya Agrawal",
+    credentials: "MD Dermatologist | Fellowship in Lasers & Aesthetics",
+    text: [
+      "With over 11 years of experience in dermatology, Dr. Shreya Agrawal focuses on comprehensive skin, hair and nail care, along with advanced laser and aesthetic dermatology.",
+      "Her approach combines medical dermatology, evidence-based treatments and modern aesthetic technology to provide personalised care.",
+      "From managing everyday skin concerns to advanced procedures for acne scars, pigmentation, hair loss and skin rejuvenation, the focus remains on safe, appropriate and individualised treatment.",
+    ],
+  },
+  whyChoose: [
+    "Comprehensive skin, hair and nail care",
+    "Medical dermatology and aesthetic treatments under one roof",
+    "Advanced laser and aesthetic technology",
+    "Personalised treatment plans",
+    "Doctor-led clinical assessment",
+    "Evidence-based treatment approaches",
+    "Focus on natural-looking aesthetic outcomes",
+    "Integrated healthcare support within a multispeciality hospital",
+  ],
+  faqs: [
+    {
+      q: "Do I need a consultation before getting a skin or laser treatment?",
+      a: "Yes. A dermatologist consultation helps identify your skin concern, assess suitability and recommend the appropriate treatment.",
+    },
+    {
+      q: "Are laser treatments suitable for all skin types?",
+      a: "Different lasers and settings are selected according to skin type, hair characteristics and the condition being treated. An individual assessment is important.",
+    },
+    {
+      q: "How many sessions are required for laser hair reduction?",
+      a: "The number of sessions varies depending on the treatment area, hair growth cycle, hormonal factors and individual response.",
+    },
+    {
+      q: "Can acne scars be treated completely?",
+      a: "Different types of acne scars respond differently. Combination treatments can help improve their appearance, although complete removal cannot always be guaranteed.",
+    },
+    {
+      q: "When should I start bridal skin treatments?",
+      a: "Ideally, start your dermatology consultation 3–6 months before your wedding so that treatments can be planned appropriately.",
+    },
+    {
+      q: "Are aesthetic procedures suitable for everyone?",
+      a: "No. Suitability depends on your medical history, skin condition, expectations and clinical assessment.",
+    },
+  ],
+  cta: {
+    title: "Healthy Skin Starts With the Right Care.",
+    text: [
+      "Whether you are dealing with acne, pigmentation, hair fall, scars or signs of ageing, our dermatology team is here to help you explore the right treatment options.",
+      "Book an appointment with Dr. Shreya Agrawal at Medimax Hospital.",
+    ],
+    footnote: "Skin | Hair | Nails | Laser | Aesthetic Dermatology",
+  },
+};
+
 export const SPECIALTIES: Specialty[] = [
   {
     slug: "internal-medicine",
@@ -456,6 +910,7 @@ export const SPECIALTIES: Specialty[] = [
       "Minor Dermatological Procedures",
     ],
     procedureDetails: DERMATOLOGY_PROCEDURES,
+    info: DERMATOLOGY_INFO,
   },
   {
     slug: "general-surgery",

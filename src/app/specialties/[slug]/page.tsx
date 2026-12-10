@@ -10,6 +10,8 @@ import {
   SPECIALTIES,
   TONES,
   whatsappLink,
+  type DepartmentInfo,
+  type InfoGroup,
   type ProcedureDetail,
   type ProcedurePart,
 } from "@/lib/content";
@@ -155,6 +157,100 @@ function Procedures({
   );
 }
 
+function Dots({ items, dot }: { items: string[]; dot: string }) {
+  return (
+    <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {items.map((i) => (
+        <li key={i} className="flex gap-3 leading-snug text-body">
+          <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+          {i}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Paras({ items }: { items?: string[] }) {
+  return (
+    <>
+      {items?.map((t) => (
+        <p key={t} className="leading-relaxed text-body">
+          {t}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function Group({ g, dot }: { g: InfoGroup; dot: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {g.title && <h3 className="text-lg font-black">{g.title}</h3>}
+      <Paras items={g.text} />
+      {g.listTitle && <p className="font-extrabold text-ink">{g.listTitle}</p>}
+      {g.list && <Dots items={g.list} dot={dot} />}
+      {g.listTitle2 && <p className="font-extrabold text-ink">{g.listTitle2}</p>}
+      {g.list2 && <Dots items={g.list2} dot={dot} />}
+      <Paras items={g.textAfter} />
+    </div>
+  );
+}
+
+function DepartmentSections({ info, dot }: { info: DepartmentInfo; dot: string }) {
+  return (
+    <>
+      {info.sections.map((sec) => (
+        <div key={sec.title} className="rounded-3xl border-[1.5px] border-line bg-white p-7">
+          <h2 className="mb-3 text-2xl font-black">{sec.title}</h2>
+          <div className="mb-5 flex flex-col gap-3">
+            <Paras items={sec.text} />
+          </div>
+          <div className="flex flex-col gap-7">
+            {sec.groups.map((g, i) => (
+              <Group key={g.title ?? i} g={g} dot={dot} />
+            ))}
+          </div>
+          {sec.textAfter && (
+            <div className="mt-5 flex flex-col gap-3">
+              <Paras items={sec.textAfter} />
+            </div>
+          )}
+        </div>
+      ))}
+      {info.doctor && (
+        <div className="rounded-3xl border-[1.5px] border-line bg-white p-7">
+          <h2 className="mb-1 text-2xl font-black">Meet your dermatologist</h2>
+          <p className="text-lg font-black">{info.doctor.name}</p>
+          <p className="mb-4 font-extrabold text-body">{info.doctor.credentials}</p>
+          <div className="flex flex-col gap-3">
+            <Paras items={info.doctor.text} />
+          </div>
+        </div>
+      )}
+      <div className="rounded-3xl border-[1.5px] border-line bg-mist p-7">
+        <h2 className="mb-5 text-2xl font-black">Why choose {HOSPITAL.name} for dermatology?</h2>
+        <Dots items={info.whyChoose} dot={dot} />
+      </div>
+      <div className="rounded-3xl border-[1.5px] border-line bg-white p-7">
+        <h2 className="mb-2 text-2xl font-black">Frequently asked questions</h2>
+        <div className="divide-y divide-line">
+          {info.faqs.map((f) => (
+            <details key={f.q} className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-extrabold [&::-webkit-details-marker]:hidden">
+                <span className="flex-1">{f.q}</span>
+                <span className="text-xl leading-none text-body transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p className="pb-5 leading-relaxed text-body">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default async function SpecialtyPage({ params }: Params) {
   const { slug } = await params;
   const s = SPECIALTIES.find((x) => x.slug === slug);
@@ -175,6 +271,7 @@ export default async function SpecialtyPage({ params }: Params) {
               ← All specialties
             </Link>
             <h1 className="mb-4 mt-4 text-5xl font-black">{s.name}</h1>
+            {s.info && <p className={`mb-2 text-xl font-black ${t.text}`}>{s.info.tagline}</p>}
             <p className="max-w-2xl text-xl leading-relaxed text-body">{s.line}</p>
             <a
               href={whatsappLink(`Hello, I would like to book a ${s.name} appointment.`)}
@@ -187,6 +284,12 @@ export default async function SpecialtyPage({ params }: Params) {
 
         <section className="wrap grid gap-8 py-16 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-col gap-6">
+            {s.info && (
+              <div className="flex flex-col gap-3 rounded-3xl border-[1.5px] border-line bg-white p-7">
+                <p className={`eyebrow ${t.text}`}>{s.info.eyebrow}</p>
+                <Paras items={s.info.intro} />
+              </div>
+            )}
             {s.services.length > 0 && <List title="Services" items={s.services} dot={dot} />}
             {s.procedures.length > 0 &&
               (s.procedureDetails ? (
@@ -194,6 +297,7 @@ export default async function SpecialtyPage({ params }: Params) {
               ) : (
                 <List title="Procedures & treatments" items={s.procedures} dot={dot} />
               ))}
+            {s.info && <DepartmentSections info={s.info} dot={dot} />}
             {!hasDetails && (
               <div className="rounded-3xl border-[1.5px] border-line bg-mist p-7">
                 <h2 className="mb-2 text-2xl font-black">Full details coming soon</h2>
@@ -225,6 +329,25 @@ export default async function SpecialtyPage({ params }: Params) {
             </div>
           </aside>
         </section>
+        {s.info && (
+          <section className={`${t.bg} py-16`}>
+            <div className="wrap max-w-3xl">
+              <h2 className="mb-4 text-4xl font-black">{s.info.cta.title}</h2>
+              <div className="flex flex-col gap-3 text-lg">
+                <Paras items={s.info.cta.text} />
+              </div>
+              <a
+                href={whatsappLink(`Hello, I would like to book a ${s.name} appointment.`)}
+                className="pill mt-8 bg-magenta text-white hover:bg-magenta-dark"
+              >
+                Book your {s.name} consultation
+              </a>
+              {s.info.cta.footnote && (
+                <p className="mt-6 font-extrabold text-body">{s.info.cta.footnote}</p>
+              )}
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>
