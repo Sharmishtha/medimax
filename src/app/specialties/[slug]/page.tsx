@@ -4,7 +4,15 @@ import { notFound } from "next/navigation";
 import { DoctorCard } from "@/components/doctor-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { DOCTORS, HOSPITAL, SPECIALTIES, TONES, whatsappLink } from "@/lib/content";
+import {
+  DOCTORS,
+  HOSPITAL,
+  SPECIALTIES,
+  TONES,
+  whatsappLink,
+  type ProcedureDetail,
+  type ProcedurePart,
+} from "@/lib/content";
 import { JsonLd, specialtyJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -48,6 +56,105 @@ function List({ title, items, dot }: { title: string; items: string[]; dot: stri
   );
 }
 
+function Facts({ part }: { part: Omit<ProcedurePart, "name"> }) {
+  return (
+    <>
+      {part.tagline && <p className="font-extrabold text-ink">{part.tagline}</p>}
+      {part.text?.map((t) => (
+        <p key={t} className="leading-relaxed text-body">
+          {t}
+        </p>
+      ))}
+      {part.idealFor && (
+        <p className="leading-relaxed text-body">
+          <span className="font-extrabold text-ink">Ideal for: </span>
+          {part.idealFor}
+        </p>
+      )}
+      {part.downtime && (
+        <p className="leading-relaxed text-body">
+          <span className="font-extrabold text-ink">Downtime: </span>
+          {part.downtime}
+        </p>
+      )}
+    </>
+  );
+}
+
+function ProcedureBody({ d, dot }: { d: ProcedureDetail; dot: string }) {
+  return (
+    <div className="flex flex-col gap-3 pb-5 pl-5 pr-2">
+      <Facts part={d} />
+      {d.list && (
+        <div>
+          {d.listTitle && <p className="mb-2 font-extrabold text-ink">{d.listTitle}</p>}
+          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {d.list.map((i) => (
+              <li key={i} className="flex gap-3 leading-snug text-body">
+                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                {i}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {d.textAfter?.map((t) => (
+        <p key={t} className="leading-relaxed text-body">
+          {t}
+        </p>
+      ))}
+      {d.parts?.map((p) => (
+        <div key={p.name} className="flex flex-col gap-2 rounded-2xl bg-mist p-5">
+          <h4 className="text-lg font-black">{p.name}</h4>
+          <Facts part={p} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Procedures({
+  items,
+  details,
+  dot,
+}: {
+  items: string[];
+  details: Record<string, ProcedureDetail>;
+  dot: string;
+}) {
+  return (
+    <div className="rounded-3xl border-[1.5px] border-line bg-white p-7">
+      <h2 className="mb-2 text-2xl font-black">Procedures &amp; treatments</h2>
+      <p className="mb-4 text-body">Tap a treatment to read more.</p>
+      <div className="divide-y divide-line">
+        {items.map((name) => {
+          const d = details[name];
+          if (!d) {
+            return (
+              <div key={name} className="flex gap-3 py-4 font-extrabold">
+                <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                {name}
+              </div>
+            );
+          }
+          return (
+            <details key={name} className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-extrabold [&::-webkit-details-marker]:hidden">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                <span className="flex-1">{name}</span>
+                <span className="text-xl leading-none text-body transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <ProcedureBody d={d} dot={dot} />
+            </details>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default async function SpecialtyPage({ params }: Params) {
   const { slug } = await params;
   const s = SPECIALTIES.find((x) => x.slug === slug);
@@ -81,9 +188,12 @@ export default async function SpecialtyPage({ params }: Params) {
         <section className="wrap grid gap-8 py-16 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-col gap-6">
             {s.services.length > 0 && <List title="Services" items={s.services} dot={dot} />}
-            {s.procedures.length > 0 && (
-              <List title="Procedures & treatments" items={s.procedures} dot={dot} />
-            )}
+            {s.procedures.length > 0 &&
+              (s.procedureDetails ? (
+                <Procedures items={s.procedures} details={s.procedureDetails} dot={dot} />
+              ) : (
+                <List title="Procedures & treatments" items={s.procedures} dot={dot} />
+              ))}
             {!hasDetails && (
               <div className="rounded-3xl border-[1.5px] border-line bg-mist p-7">
                 <h2 className="mb-2 text-2xl font-black">Full details coming soon</h2>

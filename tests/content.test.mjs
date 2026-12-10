@@ -28,3 +28,11 @@ test("contact links point to the appointment number", () => {
   assert.equal(HOSPITAL.phoneHref, "tel:+918290269412");
   assert.equal(HOSPITAL.whatsappHref, "https://wa.me/918290269412");
 });
+
+test("procedure details match a listed procedure", () => {
+  for (const s of SPECIALTIES) {
+    for (const name of Object.keys(s.procedureDetails ?? {})) {
+      assert.ok(s.procedures.includes(name), `${s.slug} has details for unlisted procedure ${name}`);
+    }
+  }
+});
